@@ -7,8 +7,8 @@ Meu caderno de receitas: pães, bolos, doces, molhos e recheios, com busca por n
 ## Como funciona
 
 - **Busca** por título ou ingrediente, sem diferenciar acentos ("acucar" encontra "açúcar"). Com várias palavras, todas precisam aparecer. O card mostra quais ingredientes bateram. Atalho: `/` leva ao campo de busca.
-- **Filtros** por categoria, com a contagem de cada uma já considerando a busca.
-- **Link compartilhável:** a categoria e a busca ficam na URL (`?categoria=bolos&busca=chocolate`), e a receita aberta fica no hash (`#receita/pao-brioche`).
+- **Categorias em abas**, com a contagem de cada uma já considerando a busca. Cada categoria tem o próprio endereço (`/bolos`), e o "voltar" do navegador desfaz a troca. A busca fica só na tela.
+- **Link compartilhável:** a receita aberta tem endereço próprio (`/receitas/pao-brioche`); aberta a partir de uma categoria, a lista de trás continua filtrada (`/bolos/receitas/bolo-de-chocolate`).
 - **Receita aberta** num painel (`<dialog>` nativo):
   - em tela cheia no celular e centralizado no desktop;
   - **Esc**, o "voltar" do navegador e o botão de fechar fecham o painel, e o foco volta para o card de onde a receita foi aberta.
@@ -18,11 +18,12 @@ Meu caderno de receitas: pães, bolos, doces, molhos e recheios, com busca por n
   - **atalhos** para Ingredientes e Modo de preparo no celular;
   - **navegação** entre a receita anterior e a próxima (dentro do filtro atual) e para as outras receitas da mesma categoria.
 - **Temas** claro e escuro, com a escolha salva no navegador. A página respeita `prefers-reduced-motion`.
-- **Links antigos:** `/paes`, `/bolos` e as outras rotas antigas redirecionam para o filtro equivalente (`vercel.json`).
+- **Links antigos:** `?categoria=bolos` e `#receita/pao-brioche` são convertidos para os caminhos novos ao abrir a página. Endereços que não existem mostram uma página 404.
+- **Hospedagem:** como as rotas são caminhos reais, o `vercel.json` entrega o `index.html` para qualquer endereço.
 
 ## Stack
 
-React 19, TypeScript, Vite, Tailwind CSS 4, lucide-react, Fraunces e Inter (via Fontsource). Lint com oxlint.
+React 19, TypeScript, Vite, React Router, Tailwind CSS 4, lucide-react, Fraunces e Inter (via Fontsource). Lint com oxlint.
 
 ## Comandos
 
@@ -61,7 +62,7 @@ Tudo fica em `src/data`. Os componentes só leem esses arquivos.
 
 ```ts
 {
-  slug: 'coxinha',                       // vira #receita/coxinha
+  slug: 'coxinha',                       // vira /receitas/coxinha
   title: 'Coxinha',
   category: 'salgados',
   image: { src: '/images/recipes/coxinha.webp', alt: 'Descreva a foto' },
@@ -111,11 +112,13 @@ As 17 receitas do site anterior foram transcritas com **as mesmas medidas, tempe
 src/
 ├── data/            # receitas (um arquivo por categoria), categorias, textos e tipos
 ├── lib/             # busca e formatação de ingredientes
-├── hooks/           # tema, filtros na URL, rota da receita, checklist e "manter tela ligada"
+├── app/             # rotas, roteador, moldura (AppShell), 404 e conversão de links antigos
+├── pages/           # lista de receitas com a receita aberta por cima
+├── hooks/           # tema, checklist e "manter tela ligada"
 ├── components/
-│   ├── browse/      # busca, filtros, cards e estado vazio
+│   ├── browse/      # busca, cards e estado vazio
 │   ├── recipe/      # receita aberta (ingredientes, preparo, navegação)
 │   ├── layout/      # cabeçalho, "Sobre mim" e rodapé
-│   └── ui/          # Dialog, botões e estilos compartilhados
+│   └── ui/          # Dialog, abas de categoria, botões e estilos compartilhados
 └── styles/index.css # tokens de cor, tema escuro e animações
 ```

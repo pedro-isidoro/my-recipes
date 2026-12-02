@@ -26,7 +26,7 @@ export interface IngredientGroup {
 }
 
 export interface Recipe {
-  /** Usado na URL (#receita/<slug>) e no nome da foto. */
+  /** Usado na URL (/receitas/<slug>) e no nome da foto. */
   slug: string
   title: string
   category: CategoryId

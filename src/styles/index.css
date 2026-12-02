@@ -181,15 +181,6 @@
   .card-enter {
     animation: card-in 280ms var(--ease-out-soft) both;
   }
-
-  /* Faixa de chips: rola na horizontal sem barra visível. */
-  .chip-scroller {
-    scrollbar-width: none;
-  }
-
-  .chip-scroller::-webkit-scrollbar {
-    display: none;
-  }
 }
 
 @keyframes card-in {

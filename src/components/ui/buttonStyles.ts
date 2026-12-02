@@ -7,7 +7,3 @@ export const buttonStyles = {
   ghost: `${base} px-3 text-ink-muted hover:bg-surface-2 hover:text-ink`,
   icon: 'inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors duration-150 hover:border-line-strong hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40',
 }
-
-/** Chips de filtro (aria-pressed controla o estado). */
-export const chipStyles =
-  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors duration-150 border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg'

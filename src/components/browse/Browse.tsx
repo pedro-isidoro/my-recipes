@@ -1,9 +1,9 @@
 import { ArrowRight, Search, X } from 'lucide-react'
 import type { Ref } from 'react'
-import { categories, categoryById } from '../../data/categories'
+import { categoryById } from '../../data/categories'
 import type { CategoryId } from '../../data/types'
 import { ingredientCount, plural, type SearchResult } from '../../lib/recipes'
-import { buttonStyles, chipStyles } from '../ui/buttonStyles'
+import { buttonStyles } from '../ui/buttonStyles'
 
 interface SearchFieldProps {
   value: string
@@ -54,36 +54,6 @@ export function SearchField({ value, onChange, ref }: SearchFieldProps) {
           </kbd>
         )}
       </div>
-    </div>
-  )
-}
-
-interface CategoryChipsProps {
-  active: CategoryId | null
-  counts: Record<CategoryId, number>
-  total: number
-  onChange: (category: CategoryId | null) => void
-}
-
-export function CategoryChips({ active, counts, total, onChange }: CategoryChipsProps) {
-  const options: { id: CategoryId | null; label: string; count: number }[] = [
-    { id: null, label: 'Todas', count: total },
-    ...categories.map((c) => ({ id: c.id, label: c.label, count: counts[c.id] })),
-  ]
-  return (
-    <div role="group" aria-label="Filtrar por categoria" className="chip-scroller -mx-4 flex gap-2 overflow-x-auto px-4 py-3 md:mx-0 md:flex-wrap md:px-0">
-      {options.map((option) => (
-        <button
-          key={option.label}
-          type="button"
-          aria-pressed={active === option.id}
-          onClick={() => onChange(option.id)}
-          className={chipStyles}
-        >
-          {option.label}
-          <span className="text-xs tabular-nums opacity-70">{option.count}</span>
-        </button>
-      ))}
     </div>
   )
 }

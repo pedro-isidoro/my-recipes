@@ -1,20 +1,42 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CategoryChips, EmptyState, RecipeCard, SearchField } from './components/browse/Browse'
-import { About, Footer, Header } from './components/layout/Layout'
-import { RECIPE_TITLE_ID, RecipeTopBar, RecipeView } from './components/recipe/RecipeView'
-import { Dialog } from './components/ui/Dialog'
-import { categories, categoryById } from './data/categories'
-import { recipeBySlug, recipes } from './data/recipes'
-import { site } from './data/site'
-import type { CategoryId } from './data/types'
-import { useFilters } from './hooks/useFilters'
-import { useRecipeRoute } from './hooks/useRecipeRoute'
-import { plural, searchRecipes } from './lib/recipes'
+import { Navigate, useLocation, useNavigate } from 'react-router'
+import { routes } from '../app/routes'
+import { EmptyState, RecipeCard, SearchField } from '../components/browse/Browse'
+import { About } from '../components/layout/Layout'
+import { RECIPE_TITLE_ID, RecipeTopBar, RecipeView } from '../components/recipe/RecipeView'
+import { Dialog } from '../components/ui/Dialog'
+import { PathTabs } from '../components/ui/PathTabs'
+import { categories, categoryById, isCategoryId } from '../data/categories'
+import { recipeBySlug, recipes } from '../data/recipes'
+import { site } from '../data/site'
+import type { CategoryId } from '../data/types'
+import { plural, searchRecipes } from '../lib/recipes'
 
-export default function App() {
-  const { category, setCategory, query, setQuery } = useFilters()
-  const { slug, open, go, close } = useRecipeRoute()
+type CategoryFilter = 'todas' | CategoryId
+
+/** /receitas/slug ou /bolos/receitas/slug. */
+const RECIPE_PATH = /^\/(?:[a-z]+\/)?receitas\/([a-z0-9-]+)\/?$/
+
+/** Lista de receitas; a categoria vem do caminho, e a receita aberta aparece no painel por cima. */
+export function RecipesPage() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const searchRef = useRef<HTMLInputElement>(null)
+
+  const first = location.pathname.split('/').filter(Boolean)[0] ?? null
+  const category = isCategoryId(first) ? first : null
+  const slugMatch = RECIPE_PATH.exec(location.pathname)?.[1]
+  const slug = slugMatch && recipeBySlug.has(slugMatch) ? slugMatch : null
+  const [query, setQuery] = useState('')
+
+  const listPath = category ? routes.category(category) : routes.home
+  // Abrir empilha uma entrada (o "voltar" fecha); trocar de receita aberta substitui.
+  const open = (next: string) => navigate(routes.recipe(next, category ?? undefined), { state: { fromList: true } })
+  const go = (next: string) => navigate(routes.recipe(next, category ?? undefined), { replace: true, state: location.state })
+  const close = () => {
+    if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1)
+    else navigate(listPath, { replace: true })
+  }
 
   const matches = useMemo(() => searchRecipes(recipes, query), [query])
   const visible = category ? matches.filter((m) => m.recipe.category === category) : matches
@@ -62,6 +84,9 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Receita desconhecida no endereço (/bolos/receitas/xyz): volta para a lista.
+  if (slugMatch && !slug) return <Navigate to={listPath} replace />
+
   const trimmed = query.trim()
   const status = [
     plural(visible.length, 'receita', 'receitas'),
@@ -73,13 +98,6 @@ export default function App() {
 
   return (
     <>
-      <a
-        href="#receitas"
-        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      >
-        Pular para as receitas
-      </a>
-      <Header />
       <main id="topo" className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pb-16 md:gap-16 md:px-8">
         <section aria-labelledby="titulo" className="flex flex-col gap-6 pt-10 md:pt-16">
           <div className="flex flex-col gap-3">
@@ -95,8 +113,16 @@ export default function App() {
           <h2 id="receitas-titulo" className="sr-only">
             Receitas
           </h2>
-          <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-bg px-4 md:-mx-8 md:px-8">
-            <CategoryChips active={category} counts={counts} total={matches.length} onChange={setCategory} />
+          <div className="sticky top-16 z-20 -mx-4 bg-bg px-4 pt-2 md:-mx-8 md:px-8">
+            <PathTabs<CategoryFilter>
+              label="Categoria"
+              value={category ?? 'todas'}
+              to={(value) => (value === 'todas' ? routes.home : routes.category(value))}
+              options={[
+                { value: 'todas', label: 'Todas', count: matches.length },
+                ...categories.map((c) => ({ value: c.id, label: c.label, count: counts[c.id] })),
+              ]}
+            />
           </div>
           <p aria-live="polite" className="text-sm text-ink-muted">
             {status}
@@ -115,14 +141,13 @@ export default function App() {
                 setQuery('')
                 searchRef.current?.focus()
               }}
-              onShowAll={() => setCategory(null)}
+              onShowAll={() => navigate(routes.home)}
             />
           )}
         </section>
 
         <About />
       </main>
-      <Footer />
 
       <Dialog open={slug !== null} onClose={close} labelledBy={RECIPE_TITLE_ID} className="recipe-sheet">
         {shown && (
