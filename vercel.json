@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/paes", "destination": "/?categoria=paes", "permanent": true },
+    { "source": "/salgados", "destination": "/?categoria=salgados", "permanent": true },
+    { "source": "/bolos", "destination": "/?categoria=bolos", "permanent": true },
+    { "source": "/doces", "destination": "/?categoria=doces", "permanent": true },
+    { "source": "/molhos", "destination": "/?categoria=molhos", "permanent": true },
+    { "source": "/recheios", "destination": "/?categoria=recheios", "permanent": true }
+  ]
+}
