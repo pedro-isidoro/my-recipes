@@ -4,7 +4,7 @@ import { routes } from '../app/routes'
 import { EmptyState, RecipeCard, SearchField } from '../components/browse/Browse'
 import { About } from '../components/layout/Layout'
 import { RECIPE_TITLE_ID, RecipeTopBar, RecipeView } from '../components/recipe/RecipeView'
-import { Dialog } from '../components/ui/Dialog'
+import { Dialog, DialogContent } from '../components/ui/dialog'
 import { PathTabs } from '../components/ui/PathTabs'
 import { categories, categoryById, isCategoryId } from '../data/categories'
 import { recipeBySlug, recipes } from '../data/recipes'
@@ -64,7 +64,7 @@ export function RecipesPage() {
     previousSlug.current = slug
     if (!before || !slug || before === slug) return
     const active = document.activeElement
-    const dialog = document.querySelector('dialog[open]')
+    const dialog = document.querySelector('[data-slot=dialog-content][data-state=open]')
     if (!active || active === document.body || !dialog?.contains(active)) {
       document.getElementById(RECIPE_TITLE_ID)?.focus({ preventScroll: true })
     }
@@ -76,7 +76,7 @@ export function RecipesPage() {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
       const target = event.target as HTMLElement | null
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
-      if (document.querySelector('dialog[open]')) return
+      if (document.querySelector('[data-slot=dialog-content][data-state=open]')) return
       event.preventDefault()
       searchRef.current?.focus()
     }
@@ -149,23 +149,25 @@ export function RecipesPage() {
         <About />
       </main>
 
-      <Dialog open={slug !== null} onClose={close} labelledBy={RECIPE_TITLE_ID} className="recipe-sheet">
-        {shown && (
-          <div className="flex h-full flex-col">
-            <RecipeTopBar
-              recipe={shown}
-              position={index + 1}
-              total={navList.length}
-              prev={prev}
-              next={next}
-              onGo={go}
-              onClose={close}
-            />
-            <div key={shown.slug} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              <RecipeView recipe={shown} related={related} prev={prev} next={next} active={slug !== null} onGo={go} />
+      <Dialog open={slug !== null} onOpenChange={(open) => !open && close()}>
+        <DialogContent aria-labelledby={RECIPE_TITLE_ID} className="recipe-sheet">
+          {shown && (
+            <div className="flex h-full flex-col">
+              <RecipeTopBar
+                recipe={shown}
+                position={index + 1}
+                total={navList.length}
+                prev={prev}
+                next={next}
+                onGo={go}
+                onClose={close}
+              />
+              <div key={shown.slug} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <RecipeView recipe={shown} related={related} prev={prev} next={next} active={slug !== null} onGo={go} />
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </DialogContent>
       </Dialog>
     </>
   )

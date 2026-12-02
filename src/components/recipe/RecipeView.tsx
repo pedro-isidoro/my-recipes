@@ -5,7 +5,8 @@ import type { Recipe } from '../../data/types'
 import { useChecklist } from '../../hooks/useChecklist'
 import { useWakeLock } from '../../hooks/useWakeLock'
 import { ingredientCount, ingredientText, plural } from '../../lib/recipes'
-import { buttonStyles } from '../ui/buttonStyles'
+import { Button } from '../ui/button'
+import { DialogTitle } from '../ui/dialog'
 import { IconButton } from '../ui/IconButton'
 
 export const RECIPE_TITLE_ID = 'receita-titulo'
@@ -80,37 +81,42 @@ export function RecipeView({ recipe, related, prev, next, active, onGo }: Recipe
         </div>
         <div className="flex flex-col gap-4">
           <p className="text-xs font-medium tracking-wide text-ink-muted uppercase">{category.singular}</p>
-          <h2 id={RECIPE_TITLE_ID} tabIndex={-1} data-autofocus className="text-3xl focus:outline-none md:text-4xl">
+          <DialogTitle id={RECIPE_TITLE_ID} tabIndex={-1} data-autofocus className="text-3xl focus:outline-none md:text-4xl">
             {recipe.title}
-          </h2>
+          </DialogTitle>
           <p className="text-ink-muted">
             {plural(totalIngredients, 'ingrediente', 'ingredientes')} · {plural(recipe.steps.length, 'passo', 'passos')}
           </p>
           <div className="flex flex-wrap gap-2">
             {wakeLock.supported && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 aria-pressed={wakeLock.enabled}
                 onClick={() => void wakeLock.toggle()}
-                className={`${buttonStyles.secondary} aria-pressed:border-accent aria-pressed:bg-accent-soft`}
+                className="aria-pressed:border-accent aria-pressed:bg-accent-soft"
               >
                 <Smartphone aria-hidden className="size-4" />
                 {wakeLock.enabled ? 'Tela ligada' : 'Manter tela ligada'}
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={checklist.reset} disabled={!hasMarks} className={buttonStyles.ghost}>
+            <Button variant="ghost" type="button" onClick={checklist.reset} disabled={!hasMarks}>
               <RotateCcw aria-hidden className="size-4" />
               Desmarcar tudo
-            </button>
+            </Button>
           </div>
           {/* Atalhos para as seções no celular, onde elas ficam empilhadas. */}
           <nav aria-label="Seções da receita" className="flex gap-2 md:hidden">
-            <a href="#ingredientes" onClick={jumpTo('ingredientes')} className={buttonStyles.ghost}>
-              Ingredientes
-            </a>
-            <a href="#preparo" onClick={jumpTo('preparo')} className={buttonStyles.ghost}>
-              Modo de preparo
-            </a>
+            <Button asChild variant="ghost">
+              <a href="#ingredientes" onClick={jumpTo('ingredientes')}>
+                Ingredientes
+              </a>
+            </Button>
+            <Button asChild variant="ghost">
+              <a href="#preparo" onClick={jumpTo('preparo')}>
+                Modo de preparo
+              </a>
+            </Button>
           </nav>
         </div>
       </header>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { buttonStyles } from '../components/ui/buttonStyles'
+import { Button } from '../components/ui/button'
 
 export function NotFoundPage() {
   return (
@@ -7,9 +7,11 @@ export function NotFoundPage() {
       <p className="text-sm font-medium text-ink-muted">Erro 404</p>
       <h1 className="text-4xl">Esta página não existe</h1>
       <p className="max-w-[48ch] text-ink-muted">O endereço pode ter mudado. Todas as receitas estão na página inicial.</p>
-      <Link to="/" className={buttonStyles.primary}>
-        Ver todas as receitas
-      </Link>
+      <Button asChild>
+        <Link to="/">
+          Ver todas as receitas
+        </Link>
+      </Button>
     </main>
   )
 }

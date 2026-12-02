@@ -3,7 +3,11 @@ import type { Ref } from 'react'
 import { categoryById } from '../../data/categories'
 import type { CategoryId } from '../../data/types'
 import { ingredientCount, plural, type SearchResult } from '../../lib/recipes'
-import { buttonStyles } from '../ui/buttonStyles'
+import { Button } from '../ui/button'
+import { Empty, EmptyContent, EmptyDescription, EmptyTitle } from '../ui/empty'
+import { Input } from '../ui/input'
+import { Kbd } from '../ui/kbd'
+import { Label } from '../ui/label'
 
 interface SearchFieldProps {
   value: string
@@ -14,12 +18,10 @@ interface SearchFieldProps {
 export function SearchField({ value, onChange, ref }: SearchFieldProps) {
   return (
     <div className="flex w-full max-w-xl flex-col gap-2">
-      <label htmlFor="busca" className="text-sm font-medium">
-        Buscar por receita ou ingrediente
-      </label>
+      <Label htmlFor="busca">Buscar por receita ou ingrediente</Label>
       <div className="relative">
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted" />
-        <input
+        <Input
           ref={ref}
           id="busca"
           type="search"
@@ -34,7 +36,7 @@ export function SearchField({ value, onChange, ref }: SearchFieldProps) {
           placeholder="Ex.: chocolate, fermento, maçã"
           autoComplete="off"
           enterKeyHint="search"
-          className="h-13 w-full rounded-full border border-line-strong bg-surface pr-14 pl-12 text-base text-ink shadow-[var(--edge)] placeholder:text-ink-muted/80 hover:border-ink-muted focus-visible:border-accent"
+          className="h-13 pr-14 pl-12 shadow-[var(--edge)] hover:border-ink-muted"
         />
         {value ? (
           <button
@@ -46,12 +48,9 @@ export function SearchField({ value, onChange, ref }: SearchFieldProps) {
             <X aria-hidden className="size-5" />
           </button>
         ) : (
-          <kbd
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded-md border border-line-strong px-2 py-0.5 font-sans text-xs text-ink-muted md:block"
-          >
+          <Kbd aria-hidden className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 md:block">
             /
-          </kbd>
+          </Kbd>
         )}
       </div>
     </div>
@@ -125,32 +124,32 @@ export function EmptyState({ category, query, onClearQuery, onShowAll }: EmptySt
   const trimmed = query.trim()
   const label = category ? categoryById[category].label.toLowerCase() : null
   return (
-    <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10">
+    <Empty>
       {trimmed ? (
         <>
-          <p className="font-display text-xl font-semibold">
+          <EmptyTitle>
             Nenhuma receita {label ? `de ${label} ` : ''}com “{trimmed}”
-          </p>
-          <p className="text-ink-muted">Confira a grafia ou tente outro ingrediente.</p>
+          </EmptyTitle>
+          <EmptyDescription>Confira a grafia ou tente outro ingrediente.</EmptyDescription>
         </>
       ) : (
         <>
-          <p className="font-display text-xl font-semibold">Ainda não há {label} por aqui</p>
-          <p className="text-ink-muted">Essa parte do caderno ainda está em branco.</p>
+          <EmptyTitle>Ainda não há {label} por aqui</EmptyTitle>
+          <EmptyDescription>Essa parte do caderno ainda está em branco.</EmptyDescription>
         </>
       )}
-      <div className="flex flex-wrap gap-2 pt-1">
+      <EmptyContent>
         {trimmed && (
-          <button type="button" onClick={onClearQuery} className={buttonStyles.primary}>
+          <Button type="button" onClick={onClearQuery}>
             Limpar busca
-          </button>
+          </Button>
         )}
         {category && (
-          <button type="button" onClick={onShowAll} className={trimmed ? buttonStyles.secondary : buttonStyles.primary}>
+          <Button type="button" variant={trimmed ? 'outline' : 'default'} onClick={onShowAll}>
             Ver todas as categorias
-          </button>
+          </Button>
         )}
-      </div>
-    </div>
+      </EmptyContent>
+    </Empty>
   )
 }
